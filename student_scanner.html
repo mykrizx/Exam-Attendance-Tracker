@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student QR Scanner</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.1)),
+                        url('https://cloudmy.betterlandingpage.com/Unbounce_Images/Sunway/Open%20Day/Gallery/Hero_02.jpg') no-repeat center center fixed;
+            background-size: cover;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        #qr-reader {
+            width: 100%;
+            margin: 20px 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .scan-btn, .manual-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 0;
+            transition: transform 0.2s;
+        }
+        .scan-btn:hover, .manual-btn:hover {
+            transform: translateY(-2px);
+        }
+        .scan-btn:disabled, .manual-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .result {
+            margin-top: 20px;
+            white-space: pre;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+            font-weight: bold;
+            white-space: pre-line;
+        }
+        .result.success {
+            background: #e8f5e8;
+            color: #4caf50;
+            border: 2px solid #4caf50;
+        }
+        .result.error {
+            background: #ffebee;
+            color: #f44336;
+            border: 2px solid #f44336;
+        }
+        .result.info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 2px solid #1976d2;
+        }
+        .scanner-container {
+            display: none;
+        }
+        .scanner-container.active {
+            display: block;
+        }
+        .manual-container {
+            display: none;
+        }
+        .manual-container.active {
+            display: block;
+        }
+        .stop-btn {
+            width: 100%;
+            padding: 12px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .instructions {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff9800;
+        }
+        .instructions h3 {
+            margin-top: 0;
+            color: #f57c00;
+        }
+        .instructions ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin: 8px 0;
+            color: #666;
+        }
+        .option-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: #f5f5f5;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        .tab:hover:not(.active) {
+            background: #e0e0e0;
+        }
+        .student-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .student-info.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Student QR Scanner</h1>
+            <p>Scan the QR code at your exam venue to record your attendance</p>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Exam Attendance Instructions</h3>
+            <ul>
+                <li>Enter your Student ID below</li>
+                <li>Choose "Camera Scan" or "Manual Input" option</li>
+                <li>For camera: Point at the QR code displayed at the exam venue</li>
+                <li>For manual: Copy the QR code data and paste it (only if camera doesn't work)</li>
+                <li>Your attendance will be automatically recorded</li>
+                <li>Scan within 15 minutes of exam start time to avoid being marked late</li>
+            </ul>
+        </div>
+
+        <div class="form-group">
+            <label for="student-id">Your Student ID:</label>
+            <input type="text" id="student-id" placeholder="Enter your student ID" required>
+        </div>
+
+        <div class="option-tabs">
+            <div class="tab active" id="camera-tab">📷 Camera Scan</div>
+            <div class="tab" id="manual-tab">✏️ Manual Input</div>
+        </div>
+
+        <!-- Camera Scanner Section -->
+        <div id="camera-section" class="section active">
+            <button class="scan-btn" id="start-scan">📷 Start Camera Scanner</button>
+            
+            <div class="scanner-container" id="scanner-container">
+                <div id="qr-reader"></div>
+                <button class="stop-btn" id="stop-scan">Stop Scanner</button>
+            </div>
+        </div>
+
+        <!-- Manual Input Section -->
+        <div id="manual-section" class="section" style="display: none;">
+            <div class="form-group">
+                <label for="qr-data">QR Code Data:</label>
+                <textarea id="qr-data" placeholder="Paste the QR code data here (e.g., exam_id=123&token=abc123&type=student&timestamp=1234567890)"></textarea>
+            </div>
+            <button class="manual-btn" id="manual-submit">✅ Submit Manual Entry</button>
+        </div>
+
+        <!-- Student Info Display -->
+        <div class="student-info" id="student-info">
+            <div class="info-row">
+                <span class="info-label">Name:</span>
+                <span class="info-value" id="student-name">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Programme:</span>
+                <span class="info-value" id="student-programme">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Seat Number:</span>
+                <span class="info-value" id="student-seat">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Status:</span>
+                <span class="info-value" id="student-status">-</span>
+            </div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        let html5QrcodeScanner = null;
+        let isScanning = false;
+
+        // Tab switching
+        document.getElementById('camera-tab').addEventListener('click', function() {
+            switchTab('camera');
+        });
+
+        document.getElementById('manual-tab').addEventListener('click', function() {
+            switchTab('manual');
+        });
+
+        function switchTab(tab) {
+            // Update tab appearance
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+
+            // Show/hide sections
+            if (tab === 'camera') {
+                document.getElementById('camera-section').style.display = 'block';
+                document.getElementById('manual-section').style.display = 'none';
+                stopScanner(); // Stop any running scanner
+            } else {
+                document.getElementById('camera-section').style.display = 'none';
+                document.getElementById('manual-section').style.display = 'block';
+                stopScanner(); // Stop any running scanner
+            }
+        }
+
+        // Camera scanner events
+        document.getElementById('start-scan').addEventListener('click', function() {
+            const studentId = document.getElementById('student-id').value.trim();
+            if (!studentId) {
+                showResult('Please enter your Student ID first.', 'error');
+                return;
+            }
+
+            if (isScanning) return;
+            startScanner();
+        });
+
+        document.getElementById('stop-scan').addEventListener('click', function() {
+            stopScanner();
+        });
+
+        // Manual input event
+        document.getElementById('manual-submit').addEventListener('click', function() {
+            const studentId = document.getElementById('student-id').value.trim();
+            const qrData = document.getElementById('qr-data').value.trim();
+
+            if (!studentId) {
+                showResult('Please enter your Student ID first.', 'error');
+                return;
+            }
+
+            if (!qrData) {
+                showResult('Please paste the QR code data.', 'error');
+                return;
+            }
+
+            processAttendance(qrData);
+        });
+
+        function startScanner() {
+            const scannerContainer = document.getElementById('scanner-container');
+            const startBtn = document.getElementById('start-scan');
+            
+            scannerContainer.classList.add('active');
+            startBtn.disabled = true;
+            startBtn.textContent = 'Scanner Active...';
+            isScanning = true;
+
+            html5QrcodeScanner = new Html5Qrcode("qr-reader");
+            
+            // Try different camera configurations
+            const cameraConfig = { facingMode: "environment" };
+            const scanConfig = {
+                fps: 10,
+                qrbox: { width: 250, height: 250 },
+                aspectRatio: 1.0
+            };
+
+            html5QrcodeScanner.start(
+                cameraConfig,
+                scanConfig,
+                onScanSuccess,
+                onScanFailure
+            ).catch(err => {
+                console.error('Error starting scanner:', err);
+                
+                // Try with different camera config
+                Html5Qrcode.getCameras().then(cameras => {
+                    if (cameras && cameras.length > 0) {
+                        // Try with the first available camera
+                        html5QrcodeScanner.start(
+                            cameras[0].id,
+                            scanConfig,
+                            onScanSuccess,
+                            onScanFailure
+                        ).catch(err2 => {
+                            console.error('Error with specific camera:', err2);
+                            showResult('❌ Camera access failed.\n\n🔧 Troubleshooting:\n• Check browser permissions\n• Try a different browser\n• Use "Manual Input" tab instead', 'error');
+                            stopScanner();
+                        });
+                    } else {
+                        showResult('❌ No cameras found.\n\nPlease use the "Manual Input" tab instead.', 'error');
+                        stopScanner();
+                    }
+                }).catch(err2 => {
+                    showResult('❌ Cannot access camera.\n\n🔧 Solutions:\n• Enable camera permission in browser\n• Use HTTPS (not HTTP)\n• Try "Manual Input" tab', 'error');
+                    stopScanner();
+                });
+            });
+        }
+
+        function stopScanner() {
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.stop().then(() => {
+                    html5QrcodeScanner.clear();
+                }).catch(err => {
+                    console.error('Error stopping scanner:', err);
+                });
+            }
+
+            const scannerContainer = document.getElementById('scanner-container');
+            const startBtn = document.getElementById('start-scan');
+            
+            scannerContainer.classList.remove('active');
+            startBtn.disabled = false;
+            startBtn.textContent = '📷 Start Camera Scanner';
+            isScanning = false;
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            console.log('QR Code scanned:', decodedText);
+            stopScanner();
+            processAttendance(decodedText);
+        }
+
+        function onScanFailure(error) {
+        }
+
+        function processAttendance(qrData) {
+            const studentId = document.getElementById('student-id').value.trim();
+            
+            showResult('⏳ Processing attendance...', 'info');
+            
+            let baseUrl;
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                baseUrl = 'http://localhost/fyp/student_scan.php';
+            } else {
+                baseUrl = window.location.origin + '/student_scan.php';
+            }
+            
+            // Parse QR data and create params
+            let queryString = qrData;
+            if (qrData.includes('://')) {
+                try {
+                    const url = new URL(qrData);
+                    queryString = url.search.substring(1);
+                } catch (e) {
+                    console.error('Invalid URL format:', qrData);
+                }
+            } else if (qrData.includes('?')) {
+                queryString = qrData.split('?')[1];
+            }
+            
+            try {
+                queryString = decodeURIComponent(queryString);
+            } catch (e) {
+                console.error('Error decoding QR data:', e);
+            }
+            
+            const params = new URLSearchParams(queryString);
+            params.set('student_id', studentId);
+            
+            const finalUrl = `${baseUrl}?${params.toString()}`;
+            
+            fetch(finalUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        let message = `✅ ${data.message}
+
+                        📝 Exam     : ${data.exam_title}
+                        👤 Student  : ${data.student_name}
+                        🎓 Programme: ${data.programme}
+                        💺 Seat     : ${data.seat_number}
+                        🕐 ${data.action === 'sign_in' ? 'Sign-in' : 'Sign-out'} : ${data.time}
+                        📊 Status   : ${data.status}
+                        `;
+                        
+                        showResult(message, 'success');
+                        
+                        // Update student info display
+                        document.getElementById('student-name').textContent = data.student_name;
+                        document.getElementById('student-programme').textContent = data.programme;
+                        document.getElementById('student-seat').textContent = data.seat_number;
+                        document.getElementById('student-status').textContent = data.status;
+                        document.getElementById('student-info').classList.add('active');
+                        
+                        // Clear manual input field
+                        document.getElementById('qr-data').value = '';
+                    } else {
+                        showResult(`❌ ${data.message}`, 'error');
+                    }
+                })
+                .catch(error => {
+                    showResult(`❌ Error: ${error.message}`, 'error');
+                });
+        }
+
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = `result ${type}`;
+            resultDiv.style.display = 'block';
+            
+            // Auto-hide success messages after 8 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    resultDiv.style.display = 'none';
+                }, 8000);
+            }
+        }
+    </script>
+</body>
+</html>
